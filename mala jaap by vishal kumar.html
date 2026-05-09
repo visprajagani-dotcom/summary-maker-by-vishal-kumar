@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mala Counter</title>
+  <style>
+    :root {
+      --bg: #f7f3ef;
+      --card: #ffffff;
+      --primary: #6b4f4f;
+      --accent: #d8a47f;
+      --text: #3a2f2f;
+      --muted: #7a6969;
+      --shadow: 0 10px 30px rgba(106, 85, 85, 0.15);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Inter", system-ui, sans-serif;
+      background: radial-gradient(circle at top, #fdeed7, #f0e6e1 40%, var(--bg));
+      color: var(--text);
+    }
+
+    .container {
+      width: min(420px, calc(100% - 32px));
+      background: var(--card);
+      border-radius: 32px;
+      box-shadow: var(--shadow);
+      padding: 32px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: 0.02em;
+    }
+
+    .header p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .score-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .panel {
+      background: #f8f3ef;
+      border-radius: 24px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .panel strong {
+      display: block;
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    .panel span {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .progress {
+      height: 16px;
+      background: #e7dfd9;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress > div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      transition: width 0.24s ease;
+    }
+
+    .button-row {
+      display: grid;
+      gap: 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 18px;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 18px 20px;
+      box-shadow: 0 12px 22px rgba(106, 85, 85, 0.16);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 6px 12px rgba(106, 85, 85, 0.14);
+    }
+
+    .count-btn {
+      background: linear-gradient(135deg, #f7d6c8, #d8a47f);
+      color: #3f2623;
+      font-weight: 700;
+    }
+
+    .reset-btn {
+      background: #ffffff;
+      color: var(--primary);
+      border: 1px solid #dfc7bc;
+    }
+
+    .message {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: #f5efe9;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.98rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Mala Counter</h1>
+      <p>Tap the button to count. When you reach 108, it automatically resets and adds 1 mala score.</p>
+    </div>
+
+    <div class="score-panel">
+      <div class="panel">
+        <strong id="current-count">0</strong>
+        <span>Current count</span>
+      </div>
+      <div class="panel">
+        <strong id="mala-score">0</strong>
+        <span>Total malas</span>
+      </div>
+    </div>
+
+    <div class="progress" aria-label="progress toward 108">
+      <div id="progress-bar"></div>
+    </div>
+
+    <div class="button-row">
+      <button class="count-btn" id="count-button">Tap to count</button>
+      <button class="reset-btn" id="reset-button">Reset manually</button>
+    </div>
+
+    <div class="message" id="status-message">Ready to begin your mala.</div>
+  </div>
+
+  <script>
+    const maxCount = 108;
+    let currentCount = 0;
+    let malaScore = 0;
+
+    const currentCountEl = document.getElementById("current-count");
+    const malaScoreEl = document.getElementById("mala-score");
+    const progressBarEl = document.getElementById("progress-bar");
+    const statusMessageEl = document.getElementById("status-message");
+    const countButton = document.getElementById("count-button");
+    const resetButton = document.getElementById("reset-button");
+
+    function updateDisplay() {
+      currentCountEl.textContent = currentCount;
+      malaScoreEl.textContent = malaScore;
+      const percent = (currentCount / maxCount) * 100;
+      progressBarEl.style.width = `${percent}%`;
+    }
+
+    function setStatus(message) {
+      statusMessageEl.textContent = message;
+    }
+
+    function handleCount() {
+      currentCount += 1;
+
+      if (currentCount >= maxCount) {
+        malaScore += 1;
+        setStatus(`Mala complete! Total malas increased to ${malaScore}. Starting next mala.`);
+        currentCount = 0;
+      } else {
+        setStatus(`You are at ${currentCount} of ${maxCount}. Keep going.`);
+      }
+
+      updateDisplay();
+    }
+
+    function handleReset() {
+      currentCount = 0;
+      malaScore = 0;
+      updateDisplay();
+      setStatus("Counter and mala score reset. Ready to begin again.");
+    }
+
+    countButton.addEventListener("click", handleCount);
+    resetButton.addEventListener("click", handleReset);
+
+    updateDisplay();
+  </script>
+</body>
+</html>
